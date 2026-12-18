@@ -1,6 +1,6 @@
 {
   "name": "@yinhaox/dsh-cua-sandbox",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Manages one named Windows Sandbox and its Computer Use worker from inside DSH.",
   "keywords": [
     "deepseek",
