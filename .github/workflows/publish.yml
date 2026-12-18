@@ -160,6 +160,8 @@ jobs:
           '@ | node
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Publish to npm with OIDC provenance
+      - name: Stage npm package for maintainer approval
         working-directory: plugin
-        run: npm publish --provenance --access public
+        run: npm stage publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
