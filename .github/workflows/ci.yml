@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Pin npm CLI
+        shell: pwsh
+        run: |
+          npm install --global npm@11.21.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (npm --version).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($actual -ne '11.21.3') { throw "Expected npm 11.21.3, got $actual" }
+          Write-Output "npm $actual"
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          npm test --prefix plugin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          $files = @(
+            'plugin/index.js',
+            'plugin/sandbox.js',
+            'plugin/client.js',
+            'spikes/bridge-smoke/dfx-smoke.mjs'
+          )
+          foreach ($file in $files) {
+            node --check $file
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Write-Output "Syntax OK: $($files.Count) files"
+
+      - name: Verify package identity
+        shell: pwsh
+        run: |
+          @'
+          const fs = require('node:fs')
+          const expected = '@yinhaox/dsh-cua-sandbox'
+          const pkg = JSON.parse(fs.readFileSync('plugin/package.json', 'utf8'))
+          const patch = fs.readFileSync('plugin/cordis.patch.yml', 'utf8')
+          const patchName = patch.match(/^\s*name:\s*['"]?([^'"\s]+)['"]?\s*$/m)?.[1]
+          const client = fs.readFileSync('plugin/client.js', 'utf8')
+          const clientId = client.match(/window\.__ModuleLoader__\.load\(\{\s*id:\s*['"]([^'"]+)['"]/)?.[1]
+          if (pkg.name !== expected || patchName !== pkg.name || clientId !== pkg.name) {
+            console.error(JSON.stringify({
+              expected,
+              packageName: pkg.name ?? null,
+              patchName: patchName ?? null,
+              clientId: clientId ?? null,
+            }))
+            process.exit(1)
+          }
+          console.log(`Package identity OK: ${pkg.name}`)
+          '@ | node
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify npm pack contents
+        shell: pwsh
+        run: |
+          $packFile = Join-Path $env:RUNNER_TEMP 'cua-sandbox-npm-pack.json'
+          Push-Location -LiteralPath 'plugin'
+          try {
+            $raw = & npm pack --dry-run --json
+            $packExitCode = $LASTEXITCODE
+          } finally {
+            Pop-Location
+          }
+          if ($packExitCode -ne 0) { exit $packExitCode }
+          $raw | Set-Content -LiteralPath $packFile -Encoding utf8
+          $env:NPM_PACK_JSON = $packFile
+          @'
+          const fs = require('node:fs')
+          const parsed = JSON.parse(fs.readFileSync(process.env.NPM_PACK_JSON, 'utf8').replace(/^\uFEFF/, ''))
+          const pack = Array.isArray(parsed) ? parsed[0] : parsed
+          if (!pack || !Array.isArray(pack.files)) {
+            throw new Error('npm pack did not return a file manifest')
+          }
+          const pkg = JSON.parse(fs.readFileSync('plugin/package.json', 'utf8'))
+          const paths = pack.files.map((file) => file.path.replaceAll('\\', '/')).sort()
+          const expected = [
+            'LICENSE',
+            'README.md',
+            'client.js',
+            'cordis.patch.yml',
+            'docs/DETAIL.md',
+            'icon.svg',
+            'index.js',
+            'locale/en.json',
+            'locale/zh.json',
+            'package.json',
+            'sandbox.js',
+          ].sort()
+          const missing = expected.filter((file) => !paths.includes(file))
+          const unexpected = paths.filter((file) => !expected.includes(file))
+          const unsafe = paths.filter((file) => (
+            file.startsWith('../')
+            || file.split('/').includes('..')
+            || /(^|\/)(runtime|tests|references|node_modules)(\/|$)/.test(file)
+          ))
+          if (pack.name !== pkg.name || pack.version !== pkg.version || missing.length || unexpected.length || unsafe.length) {
+            console.error(JSON.stringify({
+              packName: pack.name ?? null,
+              packVersion: pack.version ?? null,
+              packageName: pkg.name,
+              packageVersion: pkg.version,
+              missing,
+              unexpected,
+              unsafe,
+            }, null, 2))
+            process.exit(1)
+          }
+          console.log(`npm pack OK: ${pack.name}@${pack.version}, ${paths.length} files`)
+          '@ | node
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

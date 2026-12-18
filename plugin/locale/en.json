@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Windows Sandbox for CUA",
+    "description": "Starts one named, isolated Windows Sandbox and connects its Computer Use tools to DSH on demand.",
+    "detail": "docs/DETAIL.md"
+  }
+}

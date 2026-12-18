@@ -1,0 +1,25 @@
+# Generated runtime and local state (never commit: tokens, IPs, session logs, screenshots)
+runtime/
+state/
+*.log
+
+# Test scaffolding and generated dependencies
+spikes/bridge-smoke/node_modules/
+spikes/bridge-smoke/logs/
+spikes/bridge-smoke/guest-env/
+spikes/**/out/
+spikes/**/run/
+spikes/**/home/
+spikes/**/share/
+
+# Local overrides
+*.local.*
+
+# Third-party reference clones (fetch locally; never commit)
+/references/repos/
+
+# Local environment, package artifacts and dependencies
+.env
+.env.*
+*.tgz
+node_modules/

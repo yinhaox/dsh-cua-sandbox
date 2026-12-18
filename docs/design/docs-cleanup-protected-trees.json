@@ -1,0 +1,18 @@
+{
+  "algorithm": "For each directory, recursively list regular files; sort by the lower-cased repository-relative path using UTF-16 code-unit ordinal order. Build a UTF-8 (no BOM) stream with one line per file: repository-relative path with original case and forward slashes, one NUL byte, uppercase hex SHA-256 of the file bytes, one LF byte. SHA-256 that stream. Files and Bytes count those files. For the host tree the first line is exampleLine below.",
+  "exampleLine": "host/prepare-worker.ps1\u00001E399F6653D9C713F7C8B176989634BCF0BF06AF8EC96CFAB9B3DB5E70EC5395\n",
+  "exampleLineUtf8Hex": "686f73742f707265706172652d776f726b65722e70733100314533393946363635334439433731334637433842313736393839363334424346304246303641463845433936434641423942334442354537304543353339350a",
+  "root": ".",
+  "topLevelFiles": [
+    { "path": ".gitignore", "bytes": 343, "sha256": "D961301DE8043D2EC95EE59517CD1490E7C35E04CC974E36388DFBD02436B6ED" }
+  ],
+  "trees": [
+    { "path": "host", "files": 1, "bytes": 3582, "sha256": "08D0A6F1AB2911612A80783B6574FC8928390C408E6671C3DA89ED83119ACF62" },
+    { "path": "plugin", "files": 9, "bytes": 139077, "sha256": "504A9F55B8A138DE8E0EBC5C5787F04592B1800055D635A2B8748FF85FA32EB4" },
+    { "path": "references", "files": 437, "bytes": 6435500, "sha256": "35EADDA2C4D7E6D674EFFE12D46709A92C7764E9C115D932007102D2B95FA3D3" },
+    { "path": "runtime", "files": 47372, "bytes": 813481693, "sha256": "E44A6DE50DC34EF771FC72146DF3C4B7FA03E3544EE4A6CA599B906A0D48DAA6" },
+    { "path": "spikes", "files": 4998, "bytes": 47383021, "sha256": "DE542D90DC7B8EE33A9830EE721F56E42B492C96A8BE3D84A81CB44E5431E52F" },
+    { "path": "tests", "files": 2, "bytes": 55816, "sha256": "0D45B1EEBCAB2C62EA5DA50A986EBC25C6379091817AC46E526F557C71DA827A" },
+    { "path": "worker", "files": 2, "bytes": 3961, "sha256": "473805833B5303613A47E83A71F5EBB82B5A024EB713329EE5262906AF27C02E" }
+  ]
+}

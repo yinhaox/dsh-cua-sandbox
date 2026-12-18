@@ -1,0 +1,8 @@
+# Windows Sandbox for DSH Computer Use.
+#
+# The plugin owns the sandbox lifecycle and the MCP registration made at
+# runtime; it does not need a static mcp-client row or a command-line overlay.
+- insert:
+    - id: cua-sandbox
+      name: '@yinhaox/dsh-cua-sandbox'
+      config: {}

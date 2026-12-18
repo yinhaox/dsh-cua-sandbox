@@ -1,0 +1,17 @@
+{
+  "name": "bridge-smoke",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.2.0",
+    "supergateway": "^4.5.0"
+  }
+}

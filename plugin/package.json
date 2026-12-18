@@ -1,0 +1,67 @@
+{
+  "name": "@yinhaox/dsh-cua-sandbox",
+  "version": "0.5.0",
+  "description": "Manages one named Windows Sandbox and its Computer Use worker from inside DSH.",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "plugin",
+    "cua",
+    "computer-use",
+    "windows-sandbox",
+    "mcp"
+  ],
+  "license": "MIT",
+  "author": "yinhaox <yinhaox@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yinhaox/dsh-cua-sandbox.git"
+  },
+  "homepage": "https://github.com/yinhaox/dsh-cua-sandbox#readme",
+  "bugs": {
+    "url": "https://github.com/yinhaox/dsh-cua-sandbox/issues"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "sandbox.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test ../tests/sandbox.test.js ../tests/host-lifecycle.test.js"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.3.0-rc.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

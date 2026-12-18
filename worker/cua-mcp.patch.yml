@@ -1,0 +1,13 @@
+# DSH CUA worker overlay for the standalone cua-mcp profile.
+#
+# The cua-mcp profile has no Computer Use settings UI, and its provider default
+# blocks explicit (system) mouse and keyboard input. The worker runs inside a
+# disposable Windows Sandbox, so enable that route there. An id-targeted config
+# replaces the row's whole config: restate the bundle defaults as well.
+- id: cua-mcp-provider-windows
+  config:
+    agentPreset: ptc
+    screenshotTarget:
+      longEdge: 2048
+      maxBytes: 2097152
+    blockSystemInput: false

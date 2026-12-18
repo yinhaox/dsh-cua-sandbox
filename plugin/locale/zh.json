@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Windows 沙盒 CUA",
+    "description": "由插件管理一个具名、隔离的 Windows 沙盒，按需把它的 Computer Use 工具接入 DSH。",
+    "detail": "docs/DETAIL.md"
+  }
+}
