@@ -1,6 +1,6 @@
 # 插件架构
 
-状态（2026-12-17）：当前实现是 DSH 插件 `@yinhaox/dsh-cua-sandbox`。旧的 `cua-sandbox.ps1`、`host\start-cua-sandbox.ps1`、`host\stop-cua-sandbox.ps1` 和手工 overlay 流程已删除；此前脚本阶段的历史验证保留在 [归档验证记录](archive/06-local-verification.md) 第 1–6 节。
+状态（2026-12-18）：当前实现是 DSH 插件 `@yinhaox/dsh-cua-sandbox`；本机 `web` profile 的本地 link 已迁移到该包名。旧的 `cua-sandbox.ps1`、`host\start-cua-sandbox.ps1`、`host\stop-cua-sandbox.ps1` 和手工 overlay 流程已删除；此前脚本阶段的历史验证保留在 [归档验证记录](archive/06-local-verification.md) 第 1–6 节。
 
 ## 拓扑
 

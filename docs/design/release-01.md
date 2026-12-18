@@ -1,6 +1,6 @@
 # REL-01 设计：公开脱敏、GitHub 建仓与 npm CI 发布
 
-状态：待主 Agent 验收（设计评审 APPROVE、代码检视 PASS，2026-12-18）
+状态：已完成（2026-12-18，主 Agent 验收通过）
 日期：2026-12-18
 
 ## 问题
@@ -238,8 +238,23 @@ sequenceDiagram
 ### 主 Agent 验收
 
 - 验收 Agent：主 Agent
-- 日期：待定
-- 实际执行的检查与结果：待验收后填写
-- 最终结论：待定
-- 计划验收结果同步：待定
-- 未决问题：待定
+- 日期：2026-12-18
+- 实际执行的检查与结果：
+
+| 检查 | 命令或动作 | 结果 |
+|---|---|---|
+| 脱敏与 Git 身份（A-01） | 对最终 57 个候选文件做动态扫描并人工核对命中；检查 PNG chunk；查看提交/标签对象与远端 URL | 环境用户名/机器名、UUID、用户目录/本地代码绝对路径、token/私钥、运行日志命中 0；邮箱只有公开 `yinhaox@users.noreply.github.com`；IPv4 仅 loopback/通配及 WindowsSandbox 版本号误报；截图仅 OSK 画面与常规 PNG chunk；author/committer 与两个 annotated tagger 均为该公开身份，远端 URL 无凭据 |
+| 跟踪集与基线（A-02） | `git ls-files`、临时索引/最终暂存检查、复算 40 条哈希 | 57 个跟踪路径；无 runtime、node_modules、references/repos、日志、.env、tgz 或嵌套 gitlink；40/40 哈希一致；基线文件摘要 `FCF5B2F424B3C1F0E038AED313EF1DC1F635DA406D8211F22F02E389DA96FA4B` |
+| 元数据与打包（A-03/A-04） | `npm pack --dry-run --json`（0.5.0/0.5.1 各一次）、检查 package/cordis/client | 最终版本 `0.5.1`；11 个包文件，含 README/LICENSE/patch/icon/DETAIL；无 ../tests、runtime、references、node_modules；package name、patch name、client 注册 id 一致 |
+| 本地测试与语法（A-05） | `npm test --prefix plugin`；四个 `node --check` | 主 Agent 验收 36/36 通过、0 fail；四个语法检查退出 0。过程中多次出现过已知 Windows 临时 rename EPERM（重组/检视重试后通过），未改产品代码 |
+| GitHub CI（A-06） | 检查公开仓库、Actions 运行与成功步骤 | 仓库 `https://github.com/yinhaox/dsh-cua-sandbox` 为 public；CI run [50199455022](https://github.com/yinhaox/dsh-cua-sandbox/actions/runs/50199455022) 成功（测试、语法、身份、pack）；后续 main/标签 run [50297062911](https://github.com/yinhaox/dsh-cua-sandbox/actions/runs/50297062911)、[50302384665](https://github.com/yinhaox/dsh-cua-sandbox/actions/runs/50302384665) 亦成功 |
+| 首版引导与凭据（A-07/A-08） | v0.5.0 tag run [50297068811](https://github.com/yinhaox/dsh-cua-sandbox/actions/runs/50297068811)；npm 临时 secret；2FA 批准；`npm logout` 与原 token 直接探测；`gh secret list` | GitHub Actions 用 `npm stage publish` 成功提交 0.5.0，维护者在 npm 完成 2FA 后 registry 可查 `0.5.0`（首发无 provenance，符合设计）；`npm trust github … --allow-publish` 在维护者 2FA 后退出 0；随后 secret 已删除（列表为空），logout 退出 0、本地 whoami 失败、原会话 token 直接访问 whoami 返回 401、.npmrc 无 auth 项 |
+| OIDC 最终发布与 provenance（A-08） | v0.5.1 tag run [50302391144](https://github.com/yinhaox/dsh-cua-sandbox/actions/runs/50302391144)；`npm view` 与 attestation API | run success；workflow 为仅 OIDC 的 `npm publish --provenance --access public`，无 token env；`latest=0.5.1`；0.5.1 provenance 为 SLSA v1，workflow ref `refs/tags/v0.5.1`、repo 本仓库、path `.github/workflows/publish.yml`；0.5.0 无 attestation |
+| 标签规则与身份（A-12） | ruleset 创建及详情 API；`git cat-file -p v0.5.0/v0.5.1`；发布 run 的 tag/version/main 祖先步骤 | ruleset id 29865013，enforcement active，target tag，include `refs/tags/v*`，禁止 update/deletion，无 bypass actor；两个 tag 为 annotated，tagger 为公开 noreply 身份；发布日志显示 tag 匹配且提交在 origin/main |
+| 隔离 npm 安装与加载（A-11） | 全新系统临时 `DSH_HOME`；`dsh plugin --profile rel01-smoke add @yinhaox/dsh-cua-sandbox@0.5.1`；`--dump-config`；Node 导入 Host+假 Host apply；Node vm 假 `window.__ModuleLoader__`；临时 web profile 启动 | 实际安装 `0.5.1` 的 11 个包文件；组合配置含 `id: cua-sandbox` 与公开包名；Host `apply` 注册工具成功；client 以公开包名注册且 factory 为函数；临时 DSH Web 启动并监听，`/cua-sandbox/status` 返回 401（不存在路由 404），临时 DSH_HOME 创建 `cua-sandbox/identity.json`；未做真实浏览器渲染检查，临时后台进程与目录已清理 |
+| 本机 profile 迁移（A-09） | `plugin_manager` remove 旧 bundle、install 本地 `plugin` 目录；检查 profile 清单；调用 `windows_sandbox status` | 仅保留 `@yinhaox/dsh-cua-sandbox` 的 bundle 与本地 link；旧 @local 从清单消失；`windows_sandbox status` 正常返回 stopped（插件已在新名称下加载） |
+| 门禁完整性（A-10） | 对照设计、计划、评审记录及最终文件 | 设计评审多轮 APPROVE，代码检视经修订后 PASS；实现/检视检查结果与外部实际结果分列，未把未执行项写成已验证；C-08 仍为未开始（仅基础 CI） |
+
+- 最终结论：通过（REL-01 完成）。
+- 计划验收结果同步：已写入 [docs/plans/release-01.md](../plans/release-01.md)。
+- 未决问题：`npm trust list` 单独查询仍需一次 2FA，未另取截图/列表；已验证 `npm trust github … --allow-publish` 的 2FA 重试退出 0，并由无长期 token 的 OIDC 0.5.1 发布成功验证配置生效。REL-C01–C06 仍为未开始；REL-C02 的本地 EPERM 复现保留为风险。npm registry 的 maintainer 字段显示 npm 账号的公开邮箱（由 npm 账号资料生成，不在仓库和 tarball 中）；无权在未获指令时更改账号资料。

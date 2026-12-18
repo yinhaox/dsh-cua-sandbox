@@ -3,17 +3,17 @@
 日期：2026-12-18（Asia/Shanghai）
 范围：`@yinhaox/dsh-cua-sandbox` 当前实现。本文是活跃入口；2026-12-17 的 DFX-01 原审计与 DFX-02 更新全文保留在 [归档完整审计](archive/07-dfx-audit-full.md)。状态词只作用于每条判断；单次实测只代表所记录的环境、步骤与日期。
 
-当前证据：[tests/sandbox.test.js](../tests/sandbox.test.js) 与 [tests/host-lifecycle.test.js](../tests/host-lifecycle.test.js)（36 项自动化测试：29 + 7，含 G-01–G-12 本地故障注入）；[08-dfx-real-sandbox.md](08-dfx-real-sandbox.md)（DFX-02 C-02a 受控单 controller 真机冒烟、受控负向运行与清理自检）；[归档完整审计](archive/07-dfx-audit-full.md)（逐项证据、故障模式与历史复核记录）。已配置 [Windows CI](../.github/workflows/ci.yml)，覆盖现有 36 项测试、语法检查、包身份检查和 npm pack 检查，尚未在 GitHub Actions 实际运行；真机结果不构成长期或双 Host 保证。
+当前证据：[tests/sandbox.test.js](../tests/sandbox.test.js) 与 [tests/host-lifecycle.test.js](../tests/host-lifecycle.test.js)（36 项自动化测试：29 + 7，含 G-01–G-12 本地故障注入）；[08-dfx-real-sandbox.md](08-dfx-real-sandbox.md)（DFX-02 C-02a 受控单 controller 真机冒烟、受控负向运行与清理自检）；[归档完整审计](archive/07-dfx-audit-full.md)（逐项证据、故障模式与历史复核记录）。[Windows CI](../.github/workflows/ci.yml) 已在 GitHub Actions 实际运行成功（main 和发布标签，详见 [REL-01 计划](plans/release-01.md)），覆盖现有 36 项测试、语法检查、包身份检查和 npm pack 检查；它不覆盖真实 Windows Sandbox。真机结果不构成长期或双 Host 保证。
 
 ## 六个维度
 
 | 维度 | 当前结论与适用范围 | 主要证据 |
 |---|---|---|
-| 可测试性 | 本地 `npm test --prefix plugin` 36/36 通过，覆盖锁互斥、恢复竞争、失败清理、超时/取消、状态保存失败、非 owner、不健康 ready 替换、MCP 代际与缺 token（G-01–G-12）；C-02a 的单 controller 真机正向、受控负向与清理自检通过（S-01–S-13）。尚无可重复的真实环境故障注入、重复失败重连、>30 分钟空闲。已配置 [Windows CI](../.github/workflows/ci.yml)，覆盖现有 36 项测试、语法检查、包身份检查和 npm pack 检查，但尚未在 GitHub Actions 实际运行。 | [tests/](../tests/)（[sandbox](../tests/sandbox.test.js)、[host-lifecycle](../tests/host-lifecycle.test.js)）、[08](08-dfx-real-sandbox.md)、完整审计 T-01–T-07 |
+| 可测试性 | 本地 `npm test --prefix plugin` 36/36 通过，覆盖锁互斥、恢复竞争、失败清理、超时/取消、状态保存失败、非 owner、不健康 ready 替换、MCP 代际与缺 token（G-01–G-12）；C-02a 的单 controller 真机正向、受控负向与清理自检通过（S-01–S-13）。尚无可重复的真实环境故障注入、重复失败重连、>30 分钟空闲。[Windows CI](../.github/workflows/ci.yml) 已实际成功运行现有 36 项测试、语法检查、包身份检查和 npm pack 检查，但不覆盖真实 Windows Sandbox。 | [tests/](../tests/)（[sandbox](../tests/sandbox.test.js)、[host-lifecycle](../tests/host-lifecycle.test.js)）、[08](08-dfx-real-sandbox.md)、完整审计 T-01–T-07 |
 | 可靠性/可恢复性 | 命名管道锁、单一 operation slot、幂等 start、锁内 recover、失败清理、超时终止、runtime 版本校验有实现和本地测试；C-02a 覆盖单 controller 的 start/MCP/restart/锁竞争/clean、一次 60 秒空闲与清理自检。真实双 DSH Host、真实 Host 重启认领、PID 复用、真实 wsb 进程树/清理故障和 >30 分钟空闲未验证；部分路径见下表。 | tests/、08、完整审计 R 项 |
 | 可观测性/可诊断性 | 持久 `status`/`phase`/`error`/`cleanupError`、`inspect()` 派生字段与 Host `mcp` 状态有源码或测试证据；UI 不单独显示 `cleanupError` 或 `stateError`。没有诊断包、日志保留/轮转或整体 PII 清理策略（C-03、C-04 未开始）。 | 完整审计 O-01–O-08、C-03/C-04 |
 | 兼容性 | 文档列出 Windows 11 24H2+ 前提与固定版本环境。C-02a 在 Windows 11 Pro build 26300、Node v26.15.0、DSH 0.3.0-rc.3、supergateway 4.5.0 下单次验证了 `getAccessibilityTree`、`getScreenshot`、窗口消息 `click`/`mouseMove` 与宿主光标/前台不变；`network: firewall`、`invoke`、`setValue`、`app.activate()`、系统输入、深色主题/390px 与跨环境矩阵仍未验证（K-03、K-04b、K-05–K-07）。非 Windows 不适用（K-08）。 | 08、README、完整审计 K 项 |
-| 可维护性 | Host、`SandboxController`、Client 分文件；配置有范围校验；运行时清单有 `schemaVersion` 与版本匹配；文档给出当前状态和限制。已配置 [Windows CI](../.github/workflows/ci.yml)，覆盖现有 36 项测试、语法检查、包身份检查和 npm pack 检查，尚未在 GitHub Actions 实际运行；不覆盖真实 Windows Sandbox，仍没有 typecheck/lint。两个较大单文件模块，测试依赖替换内部方法（C-07、C-08 未开始）。 | [Windows CI](../.github/workflows/ci.yml)、完整审计 M-01–M-06 |
+| 可维护性 | Host、`SandboxController`、Client 分文件；配置有范围校验；运行时清单有 `schemaVersion` 与版本匹配；文档给出当前状态和限制。[Windows CI](../.github/workflows/ci.yml) 已实际成功运行现有 36 项测试、语法检查、包身份检查和 npm pack 检查；不覆盖真实 Windows Sandbox，仍没有 typecheck/lint。两个较大单文件模块，测试依赖替换内部方法（C-07、C-08 未开始）。 | [Windows CI](../.github/workflows/ci.yml)、完整审计 M-01–M-06 |
 | 安全与可运维性 | 路径/workspace 校验、受管目录 share、owner 限制、per-run token 不进 `current.json` 或模型摘要、`safeErrorText()` 截断与 Bearer 替换、路由 `auth: required` 有源码或测试；整个 run `out` 对 guest 可写，`workspace` 不是更小权限边界；日志可能含路径、应用标题与账号名，无保留/轮转或整体 PII 策略（C-04、C-05 未开始）；clean 的一个断言缺口见 S-09。 | 完整审计 S 项、C-04/C-05 |
 
 ## 保留的状态与限制
