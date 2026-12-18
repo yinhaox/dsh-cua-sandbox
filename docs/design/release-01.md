@@ -138,8 +138,8 @@ sequenceDiagram
 | E-01 | 安全与可运维性 | 设计前 49 个候选文本文件（不含 runtime、node_modules、references/repos）没有命中当前环境用户名、机器名、用户目录、真实 UUID、邮箱、明显 token/私钥、私有代码绝对路径 | 已验证 | 2026-12-18 主 Agent 动态扫描；IPv4 仅 127.0.0.1/0.0.0.0 与 WindowsSandbox 版本号误报；新增文件后须重扫 |
 | E-02 | 兼容性 | 当前包名和 patch 是 `@local/dsh-cua-sandbox`；`private: true` 阻止发布；包内无 README/LICENSE | 已验证 | `plugin/package.json:2-3`、`plugin/cordis.patch.yml:6-7`；`plugin/` 目录清单 |
 | E-03 | 安全与可运维性 | 当前 npm 认证被 registry 401 拒绝；GitHub CLI 已登录 `yinhaox`，有 repo/workflow；候选仓库名与 npm 包名未被占用 | 已验证 | 2026-12-18 主 Agent 命令输出；npm 认证仍需维护者动作（见目标 5） |
-| E-04 | 兼容性 | 当前 `web` profile 的 bundle/依赖使用 `@local/dsh-cua-sandbox` 的本地 link；改名后必须迁移 | 已验证 | 运行中 `plugin_manager` 列表与 profile `package.json`（仓库外，只读检查）；迁移结果待验收 |
-| E-05 | 安全与可运维性 | 当前 `.gitignore` 会忽略 runtime、大部分测试依赖和日志，但不会忽略 `references/repos` 的嵌套 Git 仓库；临时 Git dry-run 产出 3 个 gitlink | 已验证 | 2026-12-18 临时 Git 索引 `git add --dry-run -A` 与 `.gitignore`；修复规则待实现 |
+| E-04 | 兼容性 | 设计时 `web` profile 的 bundle/依赖使用 `@local/dsh-cua-sandbox` 的本地 link；改名后必须迁移 | 已验证 | 设计时的 `plugin_manager` 列表与 profile `package.json`（仓库外，只读检查）；迁移成功后的结果见主 Agent 验收 |
+| E-05 | 安全与可运维性 | 设计时 `.gitignore` 不会忽略 `references/repos` 的嵌套 Git 仓库；临时 Git dry-run 产出 3 个 gitlink | 已验证 | 2026-12-18 临时 Git 索引 `git add --dry-run -A` 与旧 `.gitignore`；修复后的忽略规则和最终 57 文件清单见主 Agent 验收 |
 | E-06 | 可测试性 | 现有 36 个单元测试可运行；本地四次设计前检查中一次临时文件 rename EPERM 后三次 36/36 通过 | 部分验证 | 无沙盒的本地 Node 26 证据；CI Windows runner 尚未运行，不能从一次重跑推断无偶发失败 |
 | E-07 | 兼容性/可维护性 | 账号已有公开 `@yinhaox/dsh-search-screen` npm 包和 GitHub 仓库，提供 MIT 与 OIDC Publish 先例；目标仓库名/包名当前可用 | 已验证 | `https://github.com/yinhaox/dsh-search-screen`、npm registry `@yinhaox/dsh-search-screen@0.4.0`；2026-12-18 查询 |
 | E-08 | 安全与可运维性 | 归档中旧环境/验证记录仍含 OS build、临时 PID/HWND/光标等非身份性测量值与占位符；目前扫描未发现需要改写的真实个人标识 | 部分验证 | 主 Agent 扫描与人工查看；不能保证模式未覆盖的未知 PII，提交前重扫 |
